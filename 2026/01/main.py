@@ -14,6 +14,7 @@ def solve(values: list[int]) -> None:
         elif count in frequency:
             frequency[count].append(i)
 
+    # true = descending order & false = ascending order
     modes: list[int] = sorted(frequency.keys(), reverse=False)
     print(modes)
 
