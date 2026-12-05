@@ -1,22 +1,67 @@
-
 from pprint import pprint
 
-ex_one = """
+
+
+one = """
+.#..#
+.....
+.....
+.#..#
+....."""
+
+two = """
+#..#
+.##.
+.##.
+#..#"""
+
+five = """
 #.#.#
 .....
 #.#.#
 .....
 #.#.#"""
 
-ex_two = """
-#..#
-.##.
-.##.
-#..#"""
+thirty = """
+#####
+#####
+#####
+#####
+#####"""
 
-def make_matrix(mapping: str) -> list[list]:
+one_diagonal = """
+"....#..
+.......
+#......
+.......
+......#
+.......
+..#...."""
 
-    print(mapping)
+six_diagonal = """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#.."""
+
+one_hundred_ninety_six_diagonal = """
+#######
+#######
+#######
+#######
+#######
+#######
+#######"""
+
+actual = ""
+with open('input.txt', 'r') as f:
+    actual = f.read().rstrip('\n')
+
+def make_matrix(mapping: str) -> list[list[int]]:
+
     matrix = []
     for row, i in enumerate(mapping.split('\n')):
         if i:
@@ -31,9 +76,8 @@ def make_matrix(mapping: str) -> list[list]:
     pprint(matrix)
     return matrix
 
-matrix: list[list] = make_matrix(mapping=ex_one)
 
-def find_all_trees(matrix: list[list])-> tuple[tuple[int, int]]:
+def find_all_trees(matrix: list[list[int]])-> list[tuple[int, int]]:
 
     trees: list[tuple[int, int]] = []
     
@@ -44,66 +88,126 @@ def find_all_trees(matrix: list[list])-> tuple[tuple[int, int]]:
             point: int = matrix[x][y]
             if point == 1:
                 trees.append((x,y))
-                print(f"Cord {x=} {y=} {point}")
+                # print(f"Cord {x=} {y=} {point}")
 
-    found_trees: tuple[tuple[int, int], ...] = tuple(trees)
+    return trees
 
-    pprint(object=found_trees)
-    return found_trees
 
-trees: tuple[tuple[int,int]] = find_all_trees(matrix=matrix)
+def compute_90_squares(matrix: list[list[int]], trees: list[tuple[int,int]]) -> None:
 
-squares = 0 
-for idx1, tree in enumerate(trees):
-    print(f"tree {idx1} {tree}")
-    x1, y1 = tree
+    # rows = len(matrix)
+    # cols = len(matrix[0])
+    squares = {}
+    for idx, tree in enumerate(trees):
+        x1, y1 = tree
 
-    for idx2, other_tree in enumerate(trees):
-        if other_tree != tree:
-            x2, y2 = other_tree
+        for other_tree in trees:
+            if other_tree != tree:
+                x2, y2 = other_tree
 
-            if x1 == x2 and y2 > y1:
-                side: int = y2 - y1
+                if x1 == x2:
+                    vertical_side = abs(y2 - y1)
 
-                bottom_left: tuple[int, int] = (x1 + side, y1)
-                bottom_right: tuple[int, int] = (x1 + side, y2)
+                    x3 = x1 + vertical_side
+                    y3 = y1
+                    try:
+                        match_one = matrix[x3][y3]
+                    except Exception as e:
+                        continue
 
-                print(f"top edge {tree} -> {other_tree} {side=} check {bottom_left} and {bottom_right}")
+                    x4 = x2 + vertical_side
+                    y4 = y2
+                    try:
+                        match_two = matrix[x4][y4]
+                    except Exception as e:
+                        continue
 
-                bottom_row: int = x1 + side
+                    if match_one + match_two == 2:
+                        square_cords = tree, other_tree, (x3, y3), (x4, y4)
 
-                if bottom_row >= len(matrix):
+                        sorted_cords = tuple(sorted(square_cords))
+                        squares[sorted_cords] = vertical_side
+
+                elif y1 == y2:
+                    horizontal_side = abs(x2 - x1)
+
+                    y3 = y1 + horizontal_side
+                    x3 = x1
+                    try:
+                        match_one = matrix[x3][y3]
+                    except Exception as e:
+                        continue
+
+                    y4 = y2 + horizontal_side
+                    x4 = x2
+                    try:
+                        match_two = matrix[x4][y4]
+                    except Exception as e:
+                        continue
+
+                    if match_one + match_two == 2:
+                        square_cords = tree, other_tree, (x3, y3), (x4, y4)
+
+                        sorted_cords = tuple(sorted(square_cords))
+                        squares[sorted_cords] = horizontal_side
+
+    pprint(squares)
+    print(len(squares))
+
+    
+
+def compute_diagonal_squares(matrix: list[list[int]], trees: list[tuple[int, int]]):
+
+    list(zip(*matrix[::-1]))
+
+    squares = {}
+    for idx, tree in enumerate(trees):
+        x1, y1 = tree
+
+        for other_tree in trees:
+            if other_tree != tree:
+
+                x2, y2 = other_tree
+
+                rise = abs(x2 - x1)       
+                run = abs(y2 - y1)
+
+                x3 = x1 + run
+                y3 = y1 + rise
+
+                x4 = x2 + run
+                y4 = y2 + rise
+                
+                try:
+                    match_one = matrix[x3][y3]
+                except Exception as e:
                     continue
 
-                if matrix[bottom_row][y1] == 1 and matrix[bottom_row][y2] == 1:
-                    squares += 1
+                try:
+                    match_two = matrix[x4][y4]
+                except Exception as e:
+                    continue
 
-print(f"{squares=}")
+                if match_one + match_two == 2:
+                    square_cords = tree, other_tree, (x3, y3), (x4,y4)
 
-    
+                    square_cords = tree, other_tree, (x3, y3), (x4, y4)
+                    sorted_cords = tuple(sorted(square_cords))
+                    squares[sorted_cords] = (rise, run)
 
-# print(manhattan_distance(1,4,2,0))
-        
+    print(squares)
+    print(len(squares))
 
-# t = dist(data)
-# print(t)
 
-## Every Row - Every Column
 
-    
+if __name__ == '__main__':
+    mapping = one_hundred_ninety_six_diagonal
 
-# print(data)
+    matrix = make_matrix(mapping=mapping)
+    trees: list[tuple[int, int]] = find_all_trees(matrix=matrix)
+    # compute_90_squares(matrix=matrix,trees=trees)
+    compute_diagonal_squares(matrix=matrix, trees=trees)
 
-## need to find the difference between x and y and see if the difference is the same that make it a square
 
-## give a unique id to each point in the grid
-## find the difference between each # for a column
-## find the difference between each # for a row
 
-        # 1      1
-    ### 1, 2, 3, 4, 5,
-#     1 #  .  #  .  # 
-#  1  2 .  .  #  .  .
-#     3 #  .  #  .  #
-#  1  4 .  .  #  .  .
-#     5 #  .  #  .  #
+
